@@ -222,6 +222,22 @@ body {
   transform: scale(0.94);
 }
 
+.hud-pill.is-faded {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .hud-pill.is-faded {
+    pointer-events: auto;
+  }
+
+  .hud-pill.is-faded:hover,
+  .hud-pill.is-faded:focus-visible {
+    opacity: 1;
+  }
+}
+
 .is-hidden {
   display: none !important;
 }

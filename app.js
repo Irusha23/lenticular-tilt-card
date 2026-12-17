@@ -298,9 +298,21 @@ setupGyroPrompt();
 
 // Fullscreen toggle (Android Chrome & desktop browsers supporting Fullscreen API)
 if (fullscreenBtn && document.fullscreenEnabled) {
+  let fullscreenFadeTimer = null;
+  const scheduleFullscreenFade = () => {
+    clearTimeout(fullscreenFadeTimer);
+    fullscreenBtn.classList.remove("is-faded");
+    fullscreenFadeTimer = setTimeout(() => {
+      fullscreenBtn.classList.add("is-faded");
+    }, 3000);
+  };
+
   fullscreenBtn.classList.remove("is-hidden");
+  scheduleFullscreenFade();
+
   const syncFullscreenLabel = () => {
     fullscreenBtn.textContent = document.fullscreenElement ? "Exit" : "Fullscreen";
+    scheduleFullscreenFade();
   };
   fullscreenBtn.addEventListener("click", async () => {
     try {
