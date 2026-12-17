@@ -5,5 +5,17 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f5f4ef",
-  "theme_color": "#f5f4ef"
+  "theme_color": "#f5f4ef",
+  "icons": [
+    {
+      "src": "assets/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
 }
