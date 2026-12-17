@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <title>Tilt Photo</title>
+  <meta name="description" content="Tilt your phone to reveal the hidden transformation." />
+
+  <!-- Rich Link Previews (update og:image to your full HTTPS URL after deploying) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Tilt Photo — Interactive Card" />
+  <meta property="og:description" content="Open and tilt your phone left &amp; right to see the transformation." />
+  <meta property="og:image" content="assets/og-preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Tilt Photo — Interactive Card" />
+  <meta name="twitter:description" content="Open and tilt your phone left &amp; right to see the transformation." />
+  <meta name="twitter:image" content="assets/og-preview.jpg" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <main class="stage">
+    <div class="card-wrapper" id="card" aria-label="Interactive tilt photo">
+      <canvas id="webgl-canvas"></canvas>
+      <canvas id="particle-canvas"></canvas>
+
+      <!-- Graceful CSS fallback images -->
+      <img id="img1" class="photo" src="assets/photo1.jpg" alt="Portrait 1" crossorigin="anonymous" />
+      <img id="img2" class="photo" src="assets/photo2.jpg" alt="Portrait 2" crossorigin="anonymous" />
+
+      <div class="glass-bezel" aria-hidden="true"></div>
+
+      <button id="enableBtn" class="enable-pill is-hidden" type="button">
+        <span class="dot" aria-hidden="true"></span>
+        Tap to Enable Tilt
+      </button>
+    </div>
+
+    <div class="hud">
+      <p class="hint" id="hint">Tilt your phone left &amp; right</p>
+      <button id="recenterBtn" class="recenter-btn is-hidden" type="button" title="Recenter tilt angle" aria-label="Recenter tilt angle">
+        Recenter
+      </button>
+    </div>
+  </main>
+
+  <!-- Creator Studio Mode (?edit=1) -->
+  <aside id="studio-drawer" class="studio-drawer is-hidden" aria-label="Creator Studio Controls">
+    <button id="studioToggle" class="studio-toggle" type="button" aria-expanded="true">
+      <span>Studio Controls</span>
+      <span class="chevron" aria-hidden="true">▾</span>
+    </button>
+
+    <div id="studioBody" class="studio-body">
+      <div class="studio-uploads">
+        <label class="studio-btn">
+          Photo 1
+          <input type="file" id="upload1" accept="image/*" />
+        </label>
+        <label class="studio-btn">
+          Photo 2
+          <input type="file" id="upload2" accept="image/*" />
+        </label>
+        <button id="swapBtn" class="studio-btn" type="button">Swap</button>
+      </div>
+
+      <div class="studio-sliders">
+        <label class="slider-row">
+          <span>Preview</span>
+          <input type="range" id="scrubSlider" min="0" max="100" step="1" value="0" />
+          <output id="scrubVal">0%</output>
+        </label>
+        <label class="slider-row">
+          <span>Tilt Angle</span>
+          <input type="range" id="angleSlider" min="10" max="35" step="1" value="20" />
+          <output id="angleVal">20°</output>
+        </label>
+        <label class="slider-row">
+          <span>Ember Glow</span>
+          <input type="range" id="emberSlider" min="0.2" max="2.0" step="0.05" value="1.05" />
+          <output id="emberVal">1.05</output>
+        </label>
+        <label class="slider-row">
+          <span>Shard Scale</span>
+          <input type="range" id="shardSlider" min="0.5" max="2.0" step="0.05" value="1.0" />
+          <output id="shardVal">1.00</output>
+        </label>
+        <label class="slider-row">
+          <span>Smoothness</span>
+          <input type="range" id="smoothSlider" min="0.2" max="1.0" step="0.05" value="0.65" />
+          <output id="smoothVal">0.65</output>
+        </label>
+      </div>
+
+      <button id="resumeLiveBtn" class="studio-btn resume-btn is-hidden" type="button">
+        Resume Live Tilt
+      </button>
+    </div>
+  </aside>
+
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>
