@@ -6,7 +6,7 @@ const particleCanvas = document.getElementById("particle-canvas");
 const img1 = document.getElementById("img1");
 const img2 = document.getElementById("img2");
 const enableBtn = document.getElementById("enableBtn");
-const recenterBtn = document.getElementById("recenterBtn");
+const fullscreenBtn = document.getElementById("fullscreenBtn");
 const hintEl = document.getElementById("hint");
 const studioDrawer = document.getElementById("studio-drawer");
 const studioToggle = document.getElementById("studioToggle");
@@ -82,6 +82,10 @@ function markInteracted() {
 }
 
 // --- 3D Card & Ambient Backdrop Loop ---
+function isFullBleed() {
+  return !(window.innerWidth >= 769 && window.innerWidth > window.innerHeight);
+}
+
 let lastTime = performance.now();
 const startTime = lastTime;
 
@@ -121,10 +125,14 @@ function tick(now) {
     dt
   );
 
-  // Subtle 3D tilt around center
-  const rotY = state.tiltY * 11;
-  const rotX = -state.tiltX * 8;
-  card.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+  // Subtle 3D tilt around center only on framed landscape desktop; full-bleed stays flush
+  if (isFullBleed()) {
+    card.style.transform = "none";
+  } else {
+    const rotY = state.tiltY * 11;
+    const rotX = -state.tiltX * 8;
+    card.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+  }
 
   // Update subtle ambient lighting CSS variables
   document.documentElement.style.setProperty("--progress", state.progress.toFixed(3));
@@ -171,9 +179,13 @@ function recenterGyro() {
   state.gamma0 = clamp(state.lastRawGamma, -25, 25);
   state.beta0 = clamp(state.lastRawBeta, 10, 75);
   state.needsCalibration = false;
-  if (recenterBtn) {
-    recenterBtn.classList.add("is-pulsing");
-    setTimeout(() => recenterBtn.classList.remove("is-pulsing"), 400);
+  if (hintEl) {
+    hintEl.textContent = "Recentered";
+    hintEl.classList.remove("is-faded");
+    clearTimeout(state.hintTimer);
+    state.hintTimer = setTimeout(() => {
+      hintEl.classList.add("is-faded");
+    }, 1100);
   }
 }
 
@@ -188,7 +200,6 @@ function handleOrientation(event) {
   if (!state.gyroActive) {
     state.gyroActive = true;
     enableBtn.classList.add("is-hidden");
-    recenterBtn.classList.remove("is-hidden");
     hintEl.textContent = "Tilt phone left & right · Double-tap to recenter";
   }
 
@@ -239,7 +250,6 @@ async function requestGyroPermission() {
         state.needsCalibration = true;
         attachGyroListener();
         enableBtn.classList.add("is-hidden");
-        recenterBtn.classList.remove("is-hidden");
         hintEl.textContent = "Tilt phone left & right · Double-tap to recenter";
       } else {
         hintEl.textContent = "Motion permission declined · Drag card to tilt";
@@ -284,8 +294,27 @@ function setupGyroPrompt() {
 }
 
 enableBtn.addEventListener("click", requestGyroPermission);
-recenterBtn.addEventListener("click", recenterGyro);
 setupGyroPrompt();
+
+// Fullscreen toggle (Android Chrome & desktop browsers supporting Fullscreen API)
+if (fullscreenBtn && document.fullscreenEnabled) {
+  fullscreenBtn.classList.remove("is-hidden");
+  const syncFullscreenLabel = () => {
+    fullscreenBtn.textContent = document.fullscreenElement ? "Exit" : "Fullscreen";
+  };
+  fullscreenBtn.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch {
+      // Ignore user/browser gesture denials
+    }
+  });
+  document.addEventListener("fullscreenchange", syncFullscreenLabel);
+}
 
 // --- Pointer & Touch Drag (Temporary Override on Gyro Phones) ---
 function updateFromPointer(clientX, clientY) {

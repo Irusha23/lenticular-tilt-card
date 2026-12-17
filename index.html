@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0f19" />
+  <meta name="theme-color" content="#f5f4ef" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
@@ -21,6 +21,7 @@
   <meta name="twitter:description" content="Open and tilt your phone left &amp; right to see the transformation." />
   <meta name="twitter:image" content="https://irusha23.github.io/lenticular-tilt-card/assets/og-preview.jpg" />
 
+  <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 
@@ -44,8 +45,8 @@
 
     <div class="hud">
       <p class="hint" id="hint">Tilt your phone left &amp; right</p>
-      <button id="recenterBtn" class="recenter-btn is-hidden" type="button" title="Recenter tilt angle" aria-label="Recenter tilt angle">
-        Recenter
+      <button id="fullscreenBtn" class="hud-pill is-hidden" type="button" title="Toggle fullscreen" aria-label="Toggle fullscreen">
+        Fullscreen
       </button>
     </div>
   </main>

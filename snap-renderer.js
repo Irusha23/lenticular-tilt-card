@@ -109,8 +109,8 @@ const FRAGMENT_SHADER_SRC = `
     vec2 uv1 = coverUV(v_uv, u_resolution, u_tex1Size);
     vec2 uv2 = coverUV(v_uv, u_resolution, u_tex2Size);
 
-    // Subtle opposing micro-parallax during tilt for physical card depth
-    vec2 parallax = vec2(u_tiltY, -u_tiltX) * 0.008;
+    // Subtle opposing micro-parallax during tilt for physical depth
+    vec2 parallax = vec2(u_tiltY, -u_tiltX) * 0.013;
     vec3 col1 = texture2D(u_tex1, clamp(uv1 - parallax * (1.0 - u_progress), 0.0, 1.0)).rgb;
     vec3 col2 = texture2D(u_tex2, clamp(uv2 + parallax * u_progress, 0.0, 1.0)).rgb;
 

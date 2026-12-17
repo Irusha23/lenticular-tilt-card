@@ -17,7 +17,7 @@
 html,
 body {
   height: 100%;
-  background: #090c14;
+  background: #f5f4ef;
   color: #f8fafc;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   overflow: hidden;
@@ -25,14 +25,7 @@ body {
 
 body {
   min-height: 100dvh;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  background:
-    radial-gradient(
-      circle at var(--glow-x) var(--glow-y),
-      rgba(255, 174, 66, calc(0.08 + 0.14 * var(--ember-glow))),
-      transparent 52%
-    ),
-    radial-gradient(circle at 50% 15%, #1e2538 0%, #090c14 74%);
+  background: #f5f4ef;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -40,31 +33,29 @@ body {
 }
 
 .stage {
+  position: fixed;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  padding: 16px;
+  padding: 0;
   perspective: 1200px;
 }
 
 .card-wrapper {
-  width: min(92vw, calc(84dvh * 9 / 16), 427px);
-  aspect-ratio: 9 / 16;
+  width: 100%;
+  height: 100%;
   position: relative;
-  border-radius: 26px;
+  border-radius: 0;
   overflow: hidden;
   background: #f5f4ef;
   transform-style: preserve-3d;
   will-change: transform;
   touch-action: none;
-  box-shadow:
-    0 28px 65px rgba(0, 0, 0, 0.72),
-    0 8px 22px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(255, 255, 255, 0.14);
+  box-shadow: none;
 }
 
 #webgl-canvas,
@@ -100,6 +91,7 @@ body {
 }
 
 .glass-bezel {
+  display: none;
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -110,19 +102,50 @@ body {
     inset 0 -1px 2px rgba(0, 0, 0, 0.18);
 }
 
+@media (min-width: 769px) and (orientation: landscape) {
+  html,
+  body {
+    background: #090c14;
+  }
+
+  body {
+    background:
+      radial-gradient(
+        circle at var(--glow-x) var(--glow-y),
+        rgba(255, 174, 66, calc(0.08 + 0.14 * var(--ember-glow))),
+        transparent 52%
+      ),
+      radial-gradient(circle at 50% 15%, #1e2538 0%, #090c14 74%);
+  }
+
+  .card-wrapper {
+    width: auto;
+    height: 100dvh;
+    max-width: 100vw;
+    aspect-ratio: 9 / 16;
+    box-shadow:
+      0 24px 70px rgba(0, 0, 0, 0.72),
+      0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+
+  .glass-bezel {
+    display: block;
+  }
+}
+
 .enable-pill {
-  position: absolute;
+  position: fixed;
   left: 50%;
-  bottom: 22px;
+  bottom: max(62px, calc(env(safe-area-inset-bottom) + 48px));
   transform: translateX(-50%);
-  z-index: 5;
+  z-index: 12;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 11px 20px;
+  padding: 12px 22px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(15, 20, 32, 0.74);
+  background: rgba(15, 20, 32, 0.78);
   color: #ffffff;
   font-size: 14px;
   font-weight: 600;
@@ -148,46 +171,55 @@ body {
 }
 
 .hud {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 28px;
+  padding: 0 16px;
+  pointer-events: none;
 }
 
 .hint {
-  font-size: 12.5px;
-  color: rgba(248, 250, 252, 0.58);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 20, 32, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.92);
   letter-spacing: 0.01em;
   text-align: center;
-  transition: opacity 0.6s ease;
+  transition: opacity 0.6s ease, transform 0.4s ease;
 }
 
 .hint.is-faded {
-  opacity: 0.28;
+  opacity: 0;
+  transform: translateY(4px);
 }
 
-.recenter-btn {
-  padding: 5px 12px;
+.hud-pill {
+  pointer-events: auto;
+  padding: 6px 13px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 11.5px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(15, 20, 32, 0.58);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 12px;
   font-weight: 500;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   cursor: pointer;
-  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.15s ease, background 0.2s ease, opacity 0.3s ease;
 }
 
-.recenter-btn:active {
+.hud-pill:active {
   transform: scale(0.94);
-}
-
-.recenter-btn.is-pulsing {
-  border-color: rgba(255, 174, 66, 0.75);
-  background: rgba(255, 174, 66, 0.2);
 }
 
 .is-hidden {

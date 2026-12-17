@@ -1,0 +1,9 @@
+{
+  "name": "Tilt Photo",
+  "short_name": "Tilt Photo",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f4ef",
+  "theme_color": "#f5f4ef"
+}
