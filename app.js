@@ -301,7 +301,7 @@ function setupGyroPrompt() {
 }
 
 enableBtn.addEventListener("click", () => {
-  haptics.unlock();
+  haptics.tap();
   requestGyroPermission();
 });
 window.addEventListener("touchstart", () => haptics.unlock(), { once: true, passive: true });
@@ -367,6 +367,7 @@ card.addEventListener("pointerdown", (e) => {
   // Double-tap recenter when gyro is active
   const now = performance.now();
   if (now - lastTapTime < 300 && state.gyroActive) {
+    haptics.tap();
     recenterGyro();
     lastTapTime = 0;
     return;

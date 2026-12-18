@@ -44,7 +44,7 @@ export class HapticDetentEngine {
     input.tabIndex = -1;
     input.setAttribute("aria-hidden", "true");
     input.style.cssText =
-      "position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;";
+      "position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.001;clip-path:inset(50%);pointer-events:none;";
 
     const label = document.createElement("label");
     label.htmlFor = input.id;
@@ -103,14 +103,29 @@ export class HapticDetentEngine {
     this._triggerPulse(velocity, isEndpoint);
   }
 
+  /**
+   * Fires a single crisp confirmation tap on discrete button/recenter taps.
+   */
+  tap() {
+    if (!this.enabled) return;
+    this.unlock();
+    if (this.hasVibrate) {
+      if (this.unlocked) navigator.vibrate(8);
+      return;
+    }
+    if (this._switchLabel) {
+      this._switchLabel.click();
+    }
+  }
+
   _triggerPulse(velocity, isEndpoint) {
     if (this.hasVibrate) {
       if (!this.unlocked) return;
       if (isEndpoint) {
-        navigator.vibrate(8);
+        navigator.vibrate(12);
       } else {
         const speed = Math.min(Math.abs(velocity), 3.0);
-        const ms = Math.round(3 + (speed / 3.0) * 3); // 3ms..6ms feather-light tap
+        const ms = Math.round(6 + (speed / 3.0) * 4); // 6ms..10ms light crisp tap
         navigator.vibrate(ms);
       }
       return;
