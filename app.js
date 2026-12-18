@@ -1,4 +1,5 @@
 import { SnapDissolveRenderer } from "./snap-renderer.js";
+import { HapticDetentEngine } from "./haptics.js";
 
 const card = document.getElementById("card");
 const webglCanvas = document.getElementById("webgl-canvas");
@@ -19,6 +20,8 @@ const renderer = new SnapDissolveRenderer({
   img1El: img1,
   img2El: img2,
 });
+
+const haptics = new HapticDetentEngine({ steps: 26, enabled: true });
 
 // Ensure WebGL textures bind when initial images finish loading
 renderer.setImages(img1, img2);
@@ -151,6 +154,10 @@ function tick(now) {
     time: elapsed,
     dt,
   });
+
+  if (!state.scrubberLocked) {
+    haptics.update(state.progress, state.progressVel, { isUserGesture: false });
+  }
 
   requestAnimationFrame(tick);
 }
@@ -293,7 +300,11 @@ function setupGyroPrompt() {
   }
 }
 
-enableBtn.addEventListener("click", requestGyroPermission);
+enableBtn.addEventListener("click", () => {
+  haptics.unlock();
+  requestGyroPermission();
+});
+window.addEventListener("touchstart", () => haptics.unlock(), { once: true, passive: true });
 setupGyroPrompt();
 
 // Fullscreen toggle (Android Chrome & desktop browsers supporting Fullscreen API)
@@ -329,7 +340,7 @@ if (fullscreenBtn && document.fullscreenEnabled) {
 }
 
 // --- Pointer & Touch Drag (Temporary Override on Gyro Phones) ---
-function updateFromPointer(clientX, clientY) {
+function updateFromPointer(clientX, clientY, isTouchGesture = false) {
   if (state.scrubberLocked) return;
   const rect = card.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
@@ -341,11 +352,16 @@ function updateFromPointer(clientX, clientY) {
   state.targetTiltY = (nx - 0.5) * 2;
   state.targetTiltX = (ny - 0.5) * 2;
   markInteracted();
+
+  if (isTouchGesture) {
+    haptics.update(state.targetProgress, state.progressVel, { isUserGesture: true });
+  }
 }
 
 let lastTapTime = 0;
 
 card.addEventListener("pointerdown", (e) => {
+  haptics.unlock();
   if (e.target === enableBtn) return;
 
   // Double-tap recenter when gyro is active
@@ -362,7 +378,7 @@ card.addEventListener("pointerdown", (e) => {
     state.manualOverrideUntil = now + 1200;
   }
   state.scrubberLocked = false;
-  updateFromPointer(e.clientX, e.clientY);
+  updateFromPointer(e.clientX, e.clientY, e.pointerType === "touch");
 });
 
 card.addEventListener("pointermove", (e) => {
@@ -373,7 +389,7 @@ card.addEventListener("pointermove", (e) => {
     }
   } else if (state.manualDragging) {
     state.manualOverrideUntil = performance.now() + 1200;
-    updateFromPointer(e.clientX, e.clientY);
+    updateFromPointer(e.clientX, e.clientY, true);
   }
 });
 
@@ -416,6 +432,10 @@ if (urlParams.get("edit") === "1" && studioDrawer) {
   const shardVal = document.getElementById("shardVal");
   const smoothSlider = document.getElementById("smoothSlider");
   const smoothVal = document.getElementById("smoothVal");
+  const hapticStepsSlider = document.getElementById("hapticStepsSlider");
+  const hapticStepsVal = document.getElementById("hapticStepsVal");
+  const hapticToggle = document.getElementById("hapticToggle");
+  const hapticToggleVal = document.getElementById("hapticToggleVal");
   const scrubSlider = document.getElementById("scrubSlider");
   const scrubVal = document.getElementById("scrubVal");
   const resumeLiveBtn = document.getElementById("resumeLiveBtn");
@@ -470,6 +490,18 @@ if (urlParams.get("edit") === "1" && studioDrawer) {
     if (smoothVal) smoothVal.textContent = config.smoothness.toFixed(2);
   });
 
+  hapticStepsSlider?.addEventListener("input", (e) => {
+    const steps = Number(e.target.value);
+    haptics.setSteps(steps);
+    if (hapticStepsVal) hapticStepsVal.textContent = String(steps);
+  });
+
+  hapticToggle?.addEventListener("change", (e) => {
+    haptics.unlock();
+    haptics.setEnabled(e.target.checked);
+    if (hapticToggleVal) hapticToggleVal.textContent = e.target.checked ? "On" : "Off";
+  });
+
   scrubSlider?.addEventListener("input", (e) => {
     const pct = Number(e.target.value);
     state.scrubberLocked = true;
@@ -510,6 +542,8 @@ window.__lenticular = {
       targetProgress: Number(state.targetProgress.toFixed(4)),
       gyroActive: state.gyroActive,
       tiltRange: config.tiltRange,
+      hapticsEnabled: haptics.enabled,
+      hapticSteps: haptics.steps,
     };
   },
 };

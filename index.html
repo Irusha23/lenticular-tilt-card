@@ -99,6 +99,16 @@
           <input type="range" id="smoothSlider" min="0.2" max="1.0" step="0.05" value="0.65" />
           <output id="smoothVal">0.65</output>
         </label>
+        <label class="slider-row">
+          <span>Haptic Steps</span>
+          <input type="range" id="hapticStepsSlider" min="12" max="40" step="1" value="26" />
+          <output id="hapticStepsVal">26</output>
+        </label>
+        <label class="slider-row">
+          <span>Haptics</span>
+          <input type="checkbox" id="hapticToggle" checked />
+          <output id="hapticToggleVal">On</output>
+        </label>
       </div>
 
       <button id="resumeLiveBtn" class="studio-btn resume-btn is-hidden" type="button">
